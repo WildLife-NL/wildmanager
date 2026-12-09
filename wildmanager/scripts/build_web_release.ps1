@@ -3,8 +3,8 @@ $ErrorActionPreference = "Stop"
 & "$PSScriptRoot\set_version_to_date.ps1"
 Set-Location $PSScriptRoot\..
 
-$baseUrl = ''
-if (Test-Path .env) {
+$baseUrl = $env:DEV_BASE_URL
+if ([string]::IsNullOrWhiteSpace($baseUrl) -and (Test-Path .env)) {
   Get-Content .env | ForEach-Object {
     if ($_ -match '^\s*DEV_BASE_URL\s*=\s*(.+)$') {
       $baseUrl = $matches[1].Trim()
@@ -12,7 +12,7 @@ if (Test-Path .env) {
   }
 }
 if ([string]::IsNullOrWhiteSpace($baseUrl)) {
-  throw "DEV_BASE_URL ontbreekt in .env (kopieer .env.example naar .env)"
+  throw "DEV_BASE_URL ontbreekt in de omgeving en in .env"
 }
 
 flutter build web --release --dart-define=DEV_BASE_URL=$baseUrl

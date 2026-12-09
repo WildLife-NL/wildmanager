@@ -107,3 +107,16 @@ flutter devices
 5. **`flutter run -d chrome`** (of een ander device).
 
 Als iets niet werkt, controleer of je in de juiste map zit (waar `pubspec.yaml` staat) en of het bestand `.env` aanwezig is.
+
+## Vercel deployment
+
+In the Vercel project settings, set the Root Directory to `wildmanager`, then
+set the Build Command to `bash scripts/build_web_release.sh` and the Output
+Directory to `build/web`. The Vercel build environment must have Flutter
+installed. Add `DEV_BASE_URL` under Environment Variables with the value
+`https://live-api-wildlifenl.uu.nl`, and select the Production environment. The
+release script passes the variable to Flutter as a `--dart-define`, embedded in
+the web build. If the variable is not set, the script falls back to `.env`.
+
+Do not set `SKIP_LOGIN=true` for a production build; that option is for local
+map testing only.

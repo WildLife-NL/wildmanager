@@ -13,6 +13,8 @@ import 'services/living_labs_service.dart';
 import 'state/map_filter_notifier.dart';
 
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   try {
     await dotenv.load(fileName: '.env');
   } catch (_) {
@@ -69,6 +71,15 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   Future<void> _checkAuth() async {
+    if (AppConfig.skipLogin) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _hasToken = true;
+      });
+      return;
+    }
+
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString(bearerTokenKey);
     if (token == null || token.trim().isEmpty) {
