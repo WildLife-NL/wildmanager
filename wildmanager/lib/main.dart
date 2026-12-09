@@ -20,7 +20,8 @@ Future<void> _clearStoredAuth() async {
 }
 
 Future<void> main() async {
-  await dotenv.load(fileName: '.env');
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env', isOptional: true);
   runApp(const MainApp());
 }
 

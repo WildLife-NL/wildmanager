@@ -6,7 +6,9 @@ class AppConfig {
   static const String appName = 'WildManager';
 
   static String get loginBaseUrl {
-    final url = dotenv.env['DEV_BASE_URL']?.trim();
+    final url = dotenv.isInitialized
+        ? dotenv.env['DEV_BASE_URL']?.trim()
+        : null;
     if (url == null || url.isEmpty) return '';
     return url.replaceFirst(RegExp(r'/$'), '');
   }
