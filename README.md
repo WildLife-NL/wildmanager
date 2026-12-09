@@ -110,13 +110,17 @@ Als iets niet werkt, controleer of je in de juiste map zit (waar `pubspec.yaml` 
 
 ## Vercel deployment
 
-In the Vercel project settings, set the Root Directory to `wildmanager`, then
-set the Build Command to `bash scripts/build_web_release.sh` and the Output
-Directory to `build/web`. The Vercel build environment must have Flutter
-installed. Add `DEV_BASE_URL` under Environment Variables with the value
-`https://live-api-wildlifenl.uu.nl`, and select the Production environment. The
-release script passes the variable to Flutter as a `--dart-define`, embedded in
-the web build. If the variable is not set, the script falls back to `.env`.
+In Vercel project settings, set Root Directory to `wildmanager`, Build Command
+to `bash scripts/build_web_release.sh`, and Output Directory to `build/web`.
+The build environment must have Flutter installed. Set `DEV_BASE_URL` to
+`https://live-api-wildlifenl.uu.nl` for Production and set `CARTO_API_KEY` to a
+Carto key authorized for the production domain. The key is embedded in public
+tile requests, so restrict it to the live domain. The release script passes
+both values to Flutter as `--dart-define`s and fails on Vercel if the Carto key
+is missing. Locally, either value can be supplied in `.env`.
+
+Detection requests are sent only when the visible map radius is at most 1 km;
+zoom in to load them.
 
 Do not set `SKIP_LOGIN=true` for a production build; that option is for local
 map testing only.

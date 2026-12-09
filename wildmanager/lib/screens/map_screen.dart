@@ -23,6 +23,8 @@ import '../services/visitation_service.dart';
 import 'package:wildlifenl_animal_components/wildlifenl_animal_components.dart';
 import 'package:wildlifenl_detection_components/wildlifenl_detection_components.dart';
 import 'package:wildlifenl_visitation_components/wildlifenl_visitation_components.dart';
+
+import '../config/app_config.dart';
 import '../state/filter_state.dart';
 import '../state/map_filter_notifier.dart';
 import '../utils/animal_icon_resolver.dart';
@@ -46,6 +48,8 @@ const double _maxZoomOutKm = 200;
 const double _minVisibleWidthM = 50;
 const int _maxVisibleMarkersCap = 1200;
 const double _filterPanelWidth = 400;
+const String _cartoTileUrlTemplate =
+    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -2013,6 +2017,10 @@ class _MapScreenState extends State<MapScreen> {
     final minZoom = minZoomRaw.clamp(5.0, 12.0);
     final maxZoomRaw = zoomForMaxKm(_minVisibleWidthM / 1000.0, initialCenter.latitude, screenWidth);
     final maxZoom = maxZoomRaw.clamp(14.0, 17.0);
+    final cartoApiKey = AppConfig.cartoApiKey;
+    final tileUrl = cartoApiKey.isEmpty
+        ? MapStateInterface.standardTileUrl
+        : '$_cartoTileUrlTemplate?key=${Uri.encodeQueryComponent(cartoApiKey)}';
 
     return PopScope(
       canPop: false,
@@ -2026,8 +2034,7 @@ class _MapScreenState extends State<MapScreen> {
             Consumer<MapFilterNotifier>(
               builder: (context, notifier, _) {
                 final showAnimals = notifier.state.showAnimals;
-                return WildLifeNLMap(
-                  userAgentPackageName: 'wildmanager',
+                return FlutterMap(
                   mapController: _mapController,
                   options: MapOptions(
                     initialCenter: initialCenter,
@@ -2038,7 +2045,13 @@ class _MapScreenState extends State<MapScreen> {
                       flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                     ),
                   ),
-                  extraLayers: [
+                  children: [
+                    TileLayer(
+                      urlTemplate: tileUrl,
+                      subdomains: MapStateInterface.standardTileSubdomains,
+                      userAgentPackageName: 'wildmanager',
+                      retinaMode: RetinaMode.isHighDensity(context),
+                    ),
                     if (notifier.state.showLivingLab)
                       if (_livingLabs != null) ..._livingLabPolygonLayers(),
                     if (notifier.state.showHeatmap)
@@ -2051,6 +2064,7 @@ class _MapScreenState extends State<MapScreen> {
                     ],
                     MarkerLayer(markers: _interactionMarkers()),
                     MarkerLayer(markers: _detectionMarkers()),
+                    const SimpleStandardMapAttribution(),
                   ],
                 );
               },
