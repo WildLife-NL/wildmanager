@@ -110,17 +110,10 @@ Als iets niet werkt, controleer of je in de juiste map zit (waar `pubspec.yaml` 
 
 ## Vercel deployment
 
-In Vercel project settings, set Root Directory to `wildmanager`, Build Command
-to `bash scripts/build_web_release.sh`, and Output Directory to `build/web`.
-The build environment must have Flutter installed. Set `DEV_BASE_URL` to
-`https://live-api-wildlifenl.uu.nl` for Production and set `CARTO_API_KEY` to a
-Carto key authorized for the production domain. The key is embedded in public
-tile requests, so restrict it to the live domain. The release script passes
-both values to Flutter as `--dart-define`s and fails on Vercel if the Carto key
-is missing. Locally, either value can be supplied in `.env`.
+Stel in de projectinstellingen van Vercel de Root Directory in op `wildmanager`, de Build Command op `bash scripts/build_web_release.sh` en de Output Directory op `build/web`. De buildomgeving moet Flutter hebben geïnstalleerd.
 
-Detection requests are sent only when the visible map radius is at most 1 km;
-zoom in to load them.
+Stel `DEV_BASE_URL` in op `https://live-api-wildlifenl.uu.nl` voor de productieomgeving en stel `CARTO_API_KEY` in op een Carto-sleutel die is geautoriseerd voor het productiedomein. De sleutel wordt opgenomen in openbare tile-verzoeken; beperk deze daarom tot het live domein. Het release-script geeft beide waarden door aan Flutter als `--dart-define`s en mislukt op Vercel als de Carto-sleutel ontbreekt. Lokaal kan elke waarde worden opgegeven in `.env`.
 
-Do not set `SKIP_LOGIN=true` for a production build; that option is for local
-map testing only.
+Detectieverzoeken naar de CARTO api worden alleen verzonden wanneer de zichtbare straal van de kaart maximaal 1 km is; zoom in om ze te laden.
+
+Stel in .env `SKIP_LOGIN=true` niet in voor een productiebuild; deze optie is uitsluitend bedoeld voor het lokaal testen van de kaart.
